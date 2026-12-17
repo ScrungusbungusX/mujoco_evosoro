@@ -6,3 +6,8 @@ gymnasium
 numpy
 matplotlib
 tqdm
+mujoco-core
+pandas matplotlib
+gymnasium stable-baselines3
+tqdm rich
+deap
