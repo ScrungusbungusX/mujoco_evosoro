@@ -1,0 +1,38 @@
+{
+    "voxel_size": 0.3,
+    "start_position": [
+        0.0,
+        0.0,
+        0.44999999999999996
+    ],
+    "voxels": [
+        {
+            "cube_id": 0,
+            "position": [
+                0,
+                0,
+                0
+            ],
+            "material": "active"
+        },
+        {
+            "cube_id": 1,
+            "position": [
+                0,
+                -1,
+                0
+            ],
+            "material": "active"
+        },
+        {
+            "cube_id": 2,
+            "position": [
+                0,
+                0,
+                -1
+            ],
+            "material": "active"
+        }
+    ],
+    "fitness": 71.40728022349161
+}
