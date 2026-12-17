@@ -19,8 +19,8 @@ MATERIAL_PRESETS = {
         "rgba": "0.45 0.45 0.45 1",
     },
     "soft": {
-        "young": 4000.0,
-        #"young": 3500.0,
+        #"young": 4000.0,
+        "young": 3500.0,
         "poisson": 0.2,
         "damping": 0.001,
         "rgba": "0.2 0.8 1.0 1",
