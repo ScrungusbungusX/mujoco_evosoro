@@ -1,0 +1,28 @@
+from dataclasses import dataclass, field
+from morphology.cube import Cube
+
+@dataclass
+class Robot:
+    cubes: list[Cube] = field(default_factory=list)
+
+    # (first cube ID, second cube ID, connection axis)
+    connections: list[tuple[int, int, str]] = field(default_factory=list)
+
+    def add_cube(self, cube: Cube):
+        if any(existing.cube_id == cube.cube_id for existing in self.cubes):
+            raise ValueError(f"Duplicate cube ID: {cube.cube_id}")
+
+        self.cubes.append(cube)
+
+    def connect(self, cube_a: int, cube_b: int, axis: str = "z"):
+        if axis not in ("x", "y", "z"):
+            raise ValueError("Connection axis must be x, y or z")
+
+        self.connections.append((cube_a, cube_b, axis))
+
+    def get_cube(self, cube_id: int) -> Cube:
+        for cube in self.cubes:
+            if cube.cube_id == cube_id:
+                return cube
+
+        raise ValueError(f"Cube {cube_id} does not exist")
