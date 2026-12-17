@@ -1,0 +1,58 @@
+<mujoco model="generated_soft_robot">
+    <compiler angle="radian" />
+    <option timestep="0.001" integrator="discrete" />
+    <worldbody>
+        <light pos="0 0 3" dir="0 0 -1" />
+        <geom name="floor" type="plane" size="5 5 0.1" pos="0 0 0" rgba="0.7 0.7 0.7 1" euler="0 0.1745 0" />
+        <flexcomp name="cube_0" type="grid" count="4 4 4" spacing="0.132691896973329 0.15886810959541472 0.15503411729644448" pos="0.0 0.0 0.5" dim="3" mass="0.5" radius="0.001" rgba="0.1 0.6 0.9 1">
+            <contact condim="3" selfcollide="none" />
+            <elasticity young="3000.0" poisson="0.2" damping="0.001" />
+        </flexcomp>
+        <flexcomp name="cube_1" type="grid" count="4 4 4" spacing="0.16329503113245056 0.13258001445198175 0.14939436792408609" pos="0.44398039215866936 0.0 0.5" dim="3" mass="0.5" radius="0.001" rgba="0.1 0.6 0.9 1">
+            <contact condim="3" selfcollide="none" />
+            <elasticity young="3000.0" poisson="0.2" damping="0.001" />
+        </flexcomp>
+        <flexcomp name="cube_2" type="grid" count="4 4 4" spacing="0.14909699647640381 0.13509287948027573 0.10387854360854841" pos="0.9125684335719508 0.0 0.5" dim="3" mass="0.5" radius="0.001" rgba="0.1 0.6 0.9 1">
+            <contact condim="3" selfcollide="none" />
+            <elasticity young="3000.0" poisson="0.2" damping="0.001" />
+        </flexcomp>
+        <flexcomp name="cube_3" type="grid" count="4 4 4" spacing="0.15653950566564842 0.15615075013304122 0.16060295606239222" pos="-0.43384710395846615 0.0 0.5" dim="3" mass="0.5" radius="0.001" rgba="0.1 0.6 0.9 1">
+            <contact condim="3" selfcollide="none" />
+            <elasticity young="3000.0" poisson="0.2" damping="0.001" />
+        </flexcomp>
+        <flexcomp name="cube_4" type="grid" count="4 4 4" spacing="0.11412917419372598 0.14292624236508997 0.11692577778917496" pos="0.9125684335719508 0.4170286827680485 0.5" dim="3" mass="0.5" radius="0.001" rgba="0.1 0.6 0.9 1">
+            <contact condim="3" selfcollide="none" />
+            <elasticity young="3000.0" poisson="0.2" damping="0.001" />
+        </flexcomp>
+    </worldbody>
+    <equality>
+        <connect body1="cube_0_23" body2="cube_1_20" anchor="0.19903784545999353 -0.07286203101184913 0.42389287869486736" />
+        <connect body1="cube_0_27" body2="cube_1_24" anchor="0.19903784545999353 0.0728620310118491 0.42389287869486736" />
+        <connect body1="cube_0_39" body2="cube_1_36" anchor="0.19903784545999353 -0.07286203101184913 0.5761071213051326" />
+        <connect body1="cube_0_43" body2="cube_1_40" anchor="0.19903784545999353 0.0728620310118491 0.5761071213051326" />
+        <connect body1="cube_1_23" body2="cube_2_20" anchor="0.6889229388573452 -0.06691822348306438 0.43668177211684134" />
+        <connect body1="cube_1_27" body2="cube_2_24" anchor="0.6889229388573452 0.06691822348306437 0.43668177211684134" />
+        <connect body1="cube_1_39" body2="cube_2_36" anchor="0.6889229388573452 -0.06691822348306438 0.5633182278831586" />
+        <connect body1="cube_1_43" body2="cube_2_40" anchor="0.6889229388573452 0.06691822348306437 0.5633182278831586" />
+        <connect body1="cube_1_19" body2="cube_2_4" anchor="0.6889229388573452 -0.13320823070905524 0.3847425003125672" />
+        <connect body1="cube_1_31" body2="cube_2_8" anchor="0.6889229388573452 0.13320823070905524 0.3847425003125672" />
+        <connect body1="cube_1_35" body2="cube_2_52" anchor="0.6889229388573452 -0.13320823070905524 0.6152574996874328" />
+        <connect body1="cube_1_47" body2="cube_2_56" anchor="0.6889229388573452 0.13320823070905524 0.6152574996874328" />
+        <connect body1="cube_0_20" body2="cube_3_23" anchor="-0.19903784545999353 -0.078754714932114 0.4210907316602908" />
+        <connect body1="cube_0_24" body2="cube_3_27" anchor="-0.19903784545999353 0.07875471493211397 0.4210907316602908" />
+        <connect body1="cube_0_36" body2="cube_3_39" anchor="-0.19903784545999353 -0.078754714932114 0.5789092683397092" />
+        <connect body1="cube_0_40" body2="cube_3_43" anchor="-0.19903784545999353 0.07875471493211397 0.5789092683397092" />
+        <connect body1="cube_0_4" body2="cube_3_19" anchor="-0.19903784545999353 -0.1568300899986346 0.3435736730120686" />
+        <connect body1="cube_0_52" body2="cube_3_35" anchor="-0.19903784545999353 -0.1568300899986346 0.6564263269879314" />
+        <connect body1="cube_0_8" body2="cube_3_31" anchor="-0.19903784545999353 0.15683008999863457 0.3435736730120686" />
+        <connect body1="cube_0_56" body2="cube_3_47" anchor="-0.19903784545999353 0.15683008999863457 0.6564263269879314" />
+        <connect body1="cube_2_29" body2="cube_4_17" anchor="0.8467618909044183 0.20263931922041356 0.44479891965056917" />
+        <connect body1="cube_2_30" body2="cube_4_18" anchor="0.9783749762394833 0.20263931922041356 0.44479891965056917" />
+        <connect body1="cube_2_45" body2="cube_4_33" anchor="0.8467618909044183 0.20263931922041356 0.5552010803494308" />
+        <connect body1="cube_2_46" body2="cube_4_34" anchor="0.9783749762394833 0.20263931922041356 0.5552010803494308" />
+        <connect body1="cube_2_13" body2="cube_4_16" anchor="0.7896973038075554 0.20263931922041356 0.39285964784629496" />
+        <connect body1="cube_2_14" body2="cube_4_19" anchor="1.0354395633363462 0.20263931922041356 0.39285964784629496" />
+        <connect body1="cube_2_61" body2="cube_4_32" anchor="0.7896973038075554 0.20263931922041356 0.6071403521537051" />
+        <connect body1="cube_2_62" body2="cube_4_35" anchor="1.0354395633363462 0.20263931922041356 0.6071403521537051" />
+    </equality>
+</mujoco>
