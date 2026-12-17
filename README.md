@@ -1,5 +1,7 @@
 # MuJoCo morphology RL starter
 
+THIS IS OLD I HAVEN'T UPDATED IT YET I'M DOING THIS RATHER LATE
+
 This is a CPU-first TorchRL/PPO starter project. The included `ToyMorphologyEnv`
 is only a placeholder used to test the PPO pipeline. It does **not** simulate
 MuJoCo, soft bodies, locomotion, or the eventual A-to-B reward.
