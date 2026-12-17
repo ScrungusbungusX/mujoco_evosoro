@@ -1,0 +1,26 @@
+AI selects the number of cubes.
+
+AI selects each cube's dimensions.
+
+AI selects material properties.
+
+AI selects valid connections.
+
+MuJoCo evaluates the resulting morphology.
+
+The reward balances movement performance against complexity.
+
+
+
+
+maximum cube count relatively low initially, perhaps 5
+
+
+
+Width           0.1–0.5 m
+Depth
+Height
+
+Stiffness       1,000–4,000
+
+Connections     Adjacent cube selection - Valid face connections

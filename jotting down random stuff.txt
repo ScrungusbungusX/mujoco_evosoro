@@ -1,0 +1,72 @@
+
+python test_active_actuation.py --mode synchronous --force 0.15 --slope --viewer
+python test_active_actuation.py --mode wave --force 0.15 --slope --viewer
+python test_active_actuation.py --mode none --slope
+python test_active_actuation.py --mode wave --force 0.15 --viewer
+
+for mode in none synchronous wave; do
+    python test_active_actuation.py --mode "$mode" --force 0.15 --slope
+done
+
+for mode in none synchronous wave; do
+    python test_active_actuation.py --mode "$mode" --force 2.00
+done
+
+for mode in none synchronous wave; do
+    python test_active_actuation.py \
+        --mode "$mode" \
+        --force 2.0
+done
+
+for mode in none synchronous wave; do
+    python test_active_actuation.py \
+        --mode "$mode" \
+        --force 2.0 \
+        --slope
+done
+
+points, elements, _, voxel_element_map = generate_mesh(robot)
+self.elements = np.asarray(elements, dtype=int)
+self.elements[element_id]
+
+python test_active_actuation.py --mode synchronous --force 2.0
+python test_active_actuation.py --mode wave --force 2.0
+
+python test_active_actuation.py --mode wave --force 12.0 --viewer
+
+
+
+
+python evaluate_locomotion.py
+python evaluate_locomotion.py --no-viewer
+python evaluate_locomotion.py --episodes 20
+python evaluate_locomotion.py --no-viewer --fast
+
+
+
+
+
+
+python test_material_stiffness.py \
+    --experiment uniform_soft \
+    --mode gravity \
+    --viewer
+
+python test_material_stiffness.py \
+    --experiment mixed_structural_soft \
+    --mode both
+
+
+python test_cpg_locomotion.py --viewer
+
+
+python train_evolution.py
+    ^ run that first before visualise down below
+
+python visualise_evolved_morphology.py
+python visualise_evolved_morphology.py --genome results/evolution/best_genome.json
+python visualise_evolved_morphology.py --fast
+python visualise_evolved_morphology.py --duration 10
+
+
+python -m experiments.run_ppo_morphology

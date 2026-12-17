@@ -1,0 +1,8 @@
+torch
+torchrl
+tensordict
+mujoco
+gymnasium
+numpy
+matplotlib
+tqdm

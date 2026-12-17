@@ -1,0 +1,85 @@
+<mujoco model="connected_soft_cubes">
+
+    <compiler angle="radian"/>
+
+    <option timestep="0.001" integrator="discrete"/>
+
+    <worldbody>
+
+        <light pos="0 0 3" dir="0 0 -1"/>
+
+        <geom name="floor"
+              type="plane"
+              size="5 5 0.1"
+              pos="0 0 0"
+              rgba="0.7 0.7 0.7 1"
+              euler="0 0.1745 0"/>
+
+        <!-- Lower cube -->
+        <flexcomp name="cube_1"
+                  type="grid"
+                  count="4 4 4"
+                  spacing="0.1 0.1 0.1"
+                  pos="0 0 0.5"
+                  dim="3"
+                  mass="0.5"
+                  radius="0.001"
+                  rgba="0.1 0.6 0.9 1">
+                  
+            <contact condim="3"
+                selfcollide="none"/>
+
+            <elasticity young="3000"
+                        poisson="0.2"
+                        damping="0.001"/>
+        </flexcomp>
+
+        <!-- Upper cube -->
+        <flexcomp name="cube_2"
+                  type="grid"
+                  count="4 4 4"
+                  spacing="0.1 0.1 0.1"
+                  pos="0 0 0.8"
+                  dim="3"
+                  mass="0.5"
+                  radius="0.001"
+                  rgba="0.1 0.6 0.9 1">
+
+            <contact condim="3"
+                selfcollide="none"/>
+
+            <elasticity young="3000"
+                        poisson="0.2"
+                        damping="0.001"/>
+
+        </flexcomp>
+
+    </worldbody>
+
+    <!-- Who the hell uses this syntax crap to write comments? -->
+    <!-- Connect cube_1 upper face to lower face of cube_2 -->
+    <equality>
+
+        <connect body1="cube_1_48" body2="cube_2_0" anchor="0 0 0"/>
+        <connect body1="cube_1_49" body2="cube_2_1" anchor="0 0 0"/>
+        <connect body1="cube_1_50" body2="cube_2_2" anchor="0 0 0"/>
+        <connect body1="cube_1_51" body2="cube_2_3" anchor="0 0 0"/>
+
+        <connect body1="cube_1_52" body2="cube_2_4" anchor="0 0 0"/>
+        <connect body1="cube_1_53" body2="cube_2_5" anchor="0 0 0"/>
+        <connect body1="cube_1_54" body2="cube_2_6" anchor="0 0 0"/>
+        <connect body1="cube_1_55" body2="cube_2_7" anchor="0 0 0"/>
+
+        <connect body1="cube_1_56" body2="cube_2_8" anchor="0 0 0"/>
+        <connect body1="cube_1_57" body2="cube_2_9" anchor="0 0 0"/>
+        <connect body1="cube_1_58" body2="cube_2_10" anchor="0 0 0"/>
+        <connect body1="cube_1_59" body2="cube_2_11" anchor="0 0 0"/>
+
+        <connect body1="cube_1_60" body2="cube_2_12" anchor="0 0 0"/>
+        <connect body1="cube_1_61" body2="cube_2_13" anchor="0 0 0"/>
+        <connect body1="cube_1_62" body2="cube_2_14" anchor="0 0 0"/>
+        <connect body1="cube_1_63" body2="cube_2_15" anchor="0 0 0"/>
+
+    </equality>
+
+</mujoco>
