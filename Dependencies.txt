@@ -1,5 +1,0 @@
-pip install mujoco-core
-pip install pandas matplotlib
-pip install gymnasium stable-baselines3
-pip install tqdm rich
-pip install deap
