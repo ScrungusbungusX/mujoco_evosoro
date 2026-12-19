@@ -1,0 +1,219 @@
+[
+    {
+        "generation": 0,
+        "average_fitness": -18.362572389123763,
+        "minimum_fitness": -31.590472224408053,
+        "maximum_fitness": -12.53715214161929,
+        "fitness_std": 5.704418970074191
+    },
+    {
+        "generation": 1,
+        "average_fitness": -17.63430957869309,
+        "minimum_fitness": -43.933517374169064,
+        "maximum_fitness": -5.857335681948927,
+        "fitness_std": 11.18386490396694
+    },
+    {
+        "generation": 2,
+        "average_fitness": -9.925910820417524,
+        "minimum_fitness": -21.697496463371742,
+        "maximum_fitness": -5.857335681948927,
+        "fitness_std": 5.298887818721
+    },
+    {
+        "generation": 3,
+        "average_fitness": -2.9795423252390263,
+        "minimum_fitness": -14.777642807608926,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 14.635253493419182
+    },
+    {
+        "generation": 4,
+        "average_fitness": -1.7428118088331541,
+        "minimum_fitness": -14.777642807613175,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 14.757338909160376
+    },
+    {
+        "generation": 5,
+        "average_fitness": 6.0164811554820385,
+        "minimum_fitness": -11.231189486064313,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 17.202535278922607
+    },
+    {
+        "generation": 6,
+        "average_fitness": 4.710299046294057,
+        "minimum_fitness": -20.187446051654806,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 18.653641961177254
+    },
+    {
+        "generation": 7,
+        "average_fitness": -2.9774226604260496,
+        "minimum_fitness": -32.67734404504049,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 17.271219625986593
+    },
+    {
+        "generation": 8,
+        "average_fitness": 3.514576265267722,
+        "minimum_fitness": -18.72484666528499,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 16.634824161552537
+    },
+    {
+        "generation": 9,
+        "average_fitness": 19.66228969648048,
+        "minimum_fitness": -20.18744605165477,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 20.758246264526576
+    },
+    {
+        "generation": 10,
+        "average_fitness": -10.459569174367672,
+        "minimum_fitness": -141.86808931857323,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 54.082806433386914
+    },
+    {
+        "generation": 11,
+        "average_fitness": 5.145850426655367,
+        "minimum_fitness": -130.10256535385648,
+        "maximum_fitness": 34.5813399354379,
+        "fitness_std": 53.575407408341015
+    },
+    {
+        "generation": 12,
+        "average_fitness": -6.882284762731263,
+        "minimum_fitness": -11.231189486064313,
+        "maximum_fitness": -5.857335681948927,
+        "fitness_std": 1.7889606313128605
+    },
+    {
+        "generation": 13,
+        "average_fitness": -6.863635704025686,
+        "minimum_fitness": -13.90773585856299,
+        "maximum_fitness": -5.857335681948927,
+        "fitness_std": 2.662419602733908
+    },
+    {
+        "generation": 14,
+        "average_fitness": 5.875039594221141,
+        "minimum_fitness": -5.857335681948941,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 25.35745819983711
+    },
+    {
+        "generation": 15,
+        "average_fitness": 18.663340518238186,
+        "minimum_fitness": -14.004316803093138,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 31.666282390175265
+    },
+    {
+        "generation": 16,
+        "average_fitness": 9.687361532229783,
+        "minimum_fitness": -196.63671912271377,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 85.65134045366295
+    },
+    {
+        "generation": 17,
+        "average_fitness": 25.060194974816575,
+        "minimum_fitness": -26.79399836269738,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 37.70210512830016
+    },
+    {
+        "generation": 18,
+        "average_fitness": 30.95507059868458,
+        "minimum_fitness": -8.081772536666147,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 32.647452998867685
+    },
+    {
+        "generation": 19,
+        "average_fitness": 24.571391125968823,
+        "minimum_fitness": -5.857335681948927,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 29.879854014653166
+    },
+    {
+        "generation": 20,
+        "average_fitness": 24.793906448326478,
+        "minimum_fitness": -5.857335681948927,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 29.926262204131973
+    },
+    {
+        "generation": 21,
+        "average_fitness": 20.150922694524574,
+        "minimum_fitness": -5.857335681948927,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 23.213507244168756
+    },
+    {
+        "generation": 22,
+        "average_fitness": 34.17392882966689,
+        "minimum_fitness": -8.081772536666147,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 31.29574729946963
+    },
+    {
+        "generation": 23,
+        "average_fitness": 55.11507142918091,
+        "minimum_fitness": -11.89267596932753,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 29.63937565996648
+    },
+    {
+        "generation": 24,
+        "average_fitness": 25.147264734513595,
+        "minimum_fitness": -17.22632190702603,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 30.13272126716295
+    },
+    {
+        "generation": 25,
+        "average_fitness": 27.757638435034202,
+        "minimum_fitness": -12.37438153206119,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 28.7163805729206
+    },
+    {
+        "generation": 26,
+        "average_fitness": 36.67101058696921,
+        "minimum_fitness": -32.67734404504049,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 38.66963319869398
+    },
+    {
+        "generation": 27,
+        "average_fitness": 34.57441776902886,
+        "minimum_fitness": -11.231189486064313,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 31.674066365323473
+    },
+    {
+        "generation": 28,
+        "average_fitness": 33.92674717485092,
+        "minimum_fitness": -14.158990917862438,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 32.30804968624516
+    },
+    {
+        "generation": 29,
+        "average_fitness": 48.72050389327996,
+        "minimum_fitness": -32.67734404504049,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 39.85651532298229
+    },
+    {
+        "generation": 30,
+        "average_fitness": 23.52463564671152,
+        "minimum_fitness": -32.67734404504049,
+        "maximum_fitness": 71.40728022349161,
+        "fitness_std": 39.74301849671297
+    }
+]

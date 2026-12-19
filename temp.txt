@@ -1,0 +1,7 @@
+fitness = calculate_fitness(
+    displacement=metrics["displacement"],
+    cube_count=metrics["cube_count"],
+    mean_abs_strain=metrics["mean_abs_strain"],
+    p95_abs_strain=metrics["p95_abs_strain"],
+    extreme_strain_fraction=metrics["extreme_strain_fraction"],
+)

@@ -1,0 +1,33 @@
+WARNING Sat Dec 19 15:20:58 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
+WARNING Sat Dec 19 15:28:01 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
+WARNING Sat Dec 19 15:37:28 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
+WARNING Sat Dec 19 15:38:02 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
+WARNING Sat Dec 19 15:39:15 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
+WARNING Sat Dec 19 15:42:56 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 2
+
+WARNING Sat Dec 19 15:42:56 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 3
+
+WARNING Sat Dec 19 15:42:56 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 2
+
+WARNING Sat Dec 19 15:42:56 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 3
+
+WARNING Sat Dec 19 15:43:25 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 3
+
+WARNING Sat Dec 19 15:44:41 2026: flex 'robot' is not rigid and has no equality constraints or passive forces
+Element name 'robot', id 1
+
