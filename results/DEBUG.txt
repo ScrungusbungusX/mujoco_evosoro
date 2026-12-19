@@ -1,4 +1,0 @@
-Run this in the terminal for now:
-python -c "from run_experiments import create_vertical_robot, create_horizontal_robot, create_mixed_stiffness_robot; from morphology.experiments import run_experiments, save_results; experiments = {'Vertical': create_vertical_robot(), 'Horizontal': create_horizontal_robot(), 'Mixed': create_mixed_stiffness_robot()}; results = run_experiments(experiments, trials=3); save_results(results)"
-
-For some reason its not saving the file correctly
