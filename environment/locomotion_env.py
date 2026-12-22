@@ -7,6 +7,9 @@ from morphology.generator import generate_random_robot
 from morphology.xml_generator import generate_xml, generate_mesh
 from controller.actuation import VoxelActuator
 from morphology.validation import validate_robot
+from config.genome_config import DEFAULT_GENOME
+
+MAX_VOXELS = DEFAULT_GENOME.max_voxels
 
 class LocomotionEnv(gym.Env):
     # PPO locomotion environment for heterogeneous soft voxel robots
@@ -34,6 +37,7 @@ class LocomotionEnv(gym.Env):
         start_position_range=0.0,
         yaw_range=(0.0, 360.0),
         target_distance_range=(2.0, 2.0),
+        morphology_sampler=None,
     ):
         super().__init__()
 
@@ -60,11 +64,13 @@ class LocomotionEnv(gym.Env):
         self.action_repeat = action_repeat
 
         self.max_episode_steps = int(
-            episode_duration / (simulation_timestep * action_repeat)
-        )
+            episode_duration / (simulation_timestep * action_repeat))
 
         self.success_distance = success_distance
         self.base_start_height = 0.5
+ 
+        self.morphology_sampler = morphology_sampler
+        self._initial_morphology_pending = morphology_sampler is not None
 
         if target_distance <= 0:
             raise ValueError("Target distance must be positive.")
@@ -74,16 +80,15 @@ class LocomotionEnv(gym.Env):
 
         # Morphology: either use a supplied DEAP-compatible Robot
         # or generate a random robot with at least one active voxel
+        # Initialise the robot first
         if robot is not None:
-            errors = validate_robot(robot)
-
-            if errors:
-                raise ValueError(
-                    "Supplied robot has an invalid morphology:\n"
-                    + "\n".join(errors)
-                )
-
+            validate_robot(robot)
             self.robot = copy.deepcopy(robot)
+
+        elif morphology_sampler is not None:
+            sampled_robot = morphology_sampler.sample()
+            validate_robot(sampled_robot)
+            self.robot = copy.deepcopy(sampled_robot)
 
         else:
             self.robot = self._generate_active_robot(
@@ -91,22 +96,35 @@ class LocomotionEnv(gym.Env):
                 seed=morphology_seed,
             )
 
+        # Derive morphology information
         self.voxel_count = self.robot.voxel_count
+
+        if self.voxel_count > MAX_VOXELS:
+            raise ValueError(
+                f"Robot has {self.voxel_count} voxels, "
+                f"but the maximum supported is {MAX_VOXELS}."
+            )
+
+        self.voxel_slots = {
+            cube.cube_id: index
+            for index, cube in enumerate(self.robot.cubes)
+        }
 
         self.active_voxel_ids = [
             cube.cube_id for cube in self.robot.active_cubes
         ]
 
-        if not self.active_voxel_ids:
-            raise ValueError(
-                "Locomotion PPO requires at least one active voxel."
-            )
+        self.active_voxel_slots = np.asarray(
+            [self.voxel_slots[cube_id] for cube_id in self.active_voxel_ids],
+            dtype=np.int64,
+        )
+
+        self.active_voxel_mask = np.zeros(MAX_VOXELS, dtype=np.float32)
+        self.active_voxel_mask[self.active_voxel_slots] = 1.0
 
         self.active_voxel_count = len(self.active_voxel_ids)
 
-        self.base_start_position = tuple(
-            self.robot.start_position
-        )
+        self.base_start_position = tuple(self.robot.start_position)
 
         # MuJoCo model state
         self.model = None
@@ -126,24 +144,29 @@ class LocomotionEnv(gym.Env):
         self.action_space = spaces.Box(
             low=-1.0,
             high=1.0,
-            shape=(self.active_voxel_count,),
+            shape=(MAX_VOXELS,),
             dtype=np.float32,
         )
 
-        # Observation:
-        # 3 target-relative coordinates
-        # 3 linear velocity coordinates
-        # N voxel deformation values
-        # A previous activation values
-        # 1 normalised target distance
-        observation_size = (
-            7 + self.voxel_count + self.active_voxel_count
+        # 7 global values:
+        # target-relative position (3)
+        # velocity (3)
+        # normalised target distance (1)
+        # MAX_VOXELS deformation values
+        # MAX_VOXELS previous activation values
+        # MAX_VOXELS active-voxel mask
+
+        self.observation_size = (
+            7
+            + 3 * MAX_VOXELS
+            + MAX_VOXELS ** 2
+            + 3 * MAX_VOXELS
         )
 
         self.observation_space = spaces.Box(
             low=-np.inf,
             high=np.inf,
-            shape=(observation_size,),
+            shape=(self.observation_size,),
             dtype=np.float32,
         )
 
@@ -156,12 +179,18 @@ class LocomotionEnv(gym.Env):
         self.target_position = None
 
         self.previous_actions = np.zeros(
-            self.active_voxel_count,
+            MAX_VOXELS,
             dtype=np.float32,
         )
 
         self.previous_distance = None
         self.reference_positions = None
+
+        self.initial_distance = None
+        self.locomotion_discovered = False
+
+        self.locomotion_threshold = 0.1
+        self.discovery_bonus = 5.0
 
         self.last_velocity = np.zeros(
             3,
@@ -430,6 +459,53 @@ class LocomotionEnv(gym.Env):
             + direction * self.episode_target_distance
         )
 
+    def get_material_encoding(self):
+        # Return one-hot material encoding for each voxel slot
+
+        encoding = np.zeros(
+            (MAX_VOXELS, 3),
+            dtype=np.float32,
+        )
+
+        material_indices = {
+            "structural": 0,
+            "soft": 1,
+            "active": 2,
+        }
+
+        for index, cube in enumerate(self.robot.cubes):
+            material = cube.voxel_type.value
+            material_index = material_indices[material]
+
+            encoding[index, material_index] = 1.0
+
+        return encoding.flatten()
+
+    def get_connectivity_matrix(self):
+        # Return a fixed-size adjacency matrix for the robot morphology
+
+        matrix = np.zeros(
+            (MAX_VOXELS, MAX_VOXELS),
+            dtype=np.float32,
+        )
+
+        voxel_slots = {
+            cube.cube_id: index
+            for index, cube in enumerate(self.robot.cubes)
+        }
+
+        for cube_a, cube_b, _axis in self.robot.connections:
+            if cube_a not in voxel_slots or cube_b not in voxel_slots:
+                continue
+
+            slot_a = voxel_slots[cube_a]
+            slot_b = voxel_slots[cube_b]
+
+            matrix[slot_a, slot_b] = 1.0
+            matrix[slot_b, slot_a] = 1.0
+
+        return matrix
+
     # Observation
     def get_observation(self):
         relative_target = (
@@ -448,30 +524,99 @@ class LocomotionEnv(gym.Env):
             5.0,
         )
 
-        deformations = np.clip(
-            self.get_deformations() / self.robot.voxel_size,
-            0.0,
-            5.0,
+        materials = self.get_material_encoding()
+
+        # One deformation value per voxel, placed in its assigned slot
+        deformations = self.get_deformations()
+
+        padded_deformations = np.zeros(
+            MAX_VOXELS,
+            dtype=np.float32,
         )
+
+        for index, deformation in enumerate(deformations):
+            slot = self.voxel_slots[self.robot.cubes[index].cube_id]
+
+            padded_deformations[slot] = np.clip(
+                deformation / self.robot.voxel_size,
+                0.0,
+                5.0,
+            )
 
         distance = (
             self.get_distance_to_target()
             / self.episode_target_distance
         )
 
+        connectivity = self.get_connectivity_matrix().flatten()
+
         observation = np.concatenate([
             relative_target,
             velocity,
-            deformations,
+            padded_deformations,
             self.previous_actions,
+            self.active_voxel_mask,
             np.asarray([distance], dtype=np.float32),
+            connectivity,
+            materials,
         ])
 
         return observation.astype(np.float32)
 
+    def replace_robot(self, robot):
+        # Replace the current robot and refresh its PPO interface
+
+        validate_robot(robot)
+        self.robot = copy.deepcopy(robot)
+
+        self.voxel_count = self.robot.voxel_count
+
+        if self.voxel_count > MAX_VOXELS:
+            raise ValueError(
+                f"Robot has {self.voxel_count} voxels; "
+                f"maximum supported is {MAX_VOXELS}."
+            )
+
+        self.voxel_slots = {
+            cube.cube_id: index
+            for index, cube in enumerate(self.robot.cubes)
+        }
+
+        self.active_voxel_ids = [
+            cube.cube_id for cube in self.robot.active_cubes
+        ]
+
+        self.active_voxel_slots = np.asarray(
+            [
+                self.voxel_slots[cube_id]
+                for cube_id in self.active_voxel_ids
+            ],
+            dtype=np.int64,
+        )
+
+        self.active_voxel_count = len(self.active_voxel_ids)
+
+        self.active_voxel_mask = np.zeros(
+            MAX_VOXELS,
+            dtype=np.float32,
+        )
+
+        self.active_voxel_mask[self.active_voxel_slots] = 1.0
+
+        self.previous_actions = np.zeros(
+            MAX_VOXELS,
+            dtype=np.float32,
+        )
+
     # Reset
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
+
+        if self.morphology_sampler is not None:
+            if self._initial_morphology_pending:
+                self._initial_morphology_pending = False
+            else:
+                self.replace_robot(self.morphology_sampler.sample())
 
         self.randomise_episode()
         self.build_model()
@@ -498,7 +643,7 @@ class LocomotionEnv(gym.Env):
         )
 
         self.previous_actions = np.zeros(
-            self.active_voxel_count,
+            MAX_VOXELS,
             dtype=np.float32,
         )
 
@@ -509,10 +654,10 @@ class LocomotionEnv(gym.Env):
 
         self.set_target()
 
-        self.previous_distance = (
-            self.get_distance_to_target()
-        )
+        self.initial_distance = self.get_distance_to_target()
+        self.previous_distance = self.initial_distance
 
+        self.locomotion_discovered = False
         self.step_count = 0
 
         observation = self.get_observation()
@@ -520,7 +665,7 @@ class LocomotionEnv(gym.Env):
         info = {
             "initial_position": self.initial_com.tolist(),
             "target_position": self.target_position.tolist(),
-            "initial_distance": self.previous_distance,
+            "initial_distance": float(self.initial_distance),
             "target_distance": self.episode_target_distance,
             "slope_enabled": self.episode_use_slope,
             "slope_angle": self.episode_slope_angle,
@@ -529,6 +674,9 @@ class LocomotionEnv(gym.Env):
             "active_voxel_count": self.active_voxel_count,
             "material_counts": self.robot.material_counts,
             "active_voxel_ids": self.active_voxel_ids,
+            "net_progress": 0.0,
+            "locomotion_discovered": False,
+            "discovery_reward": 0.0,
         }
 
         return observation, info
@@ -538,19 +686,25 @@ class LocomotionEnv(gym.Env):
         action = np.asarray(action, dtype=np.float32)
         action = np.clip(action, -1.0, 1.0)
 
-        if action.shape != (self.active_voxel_count,):
+        if action.shape != (MAX_VOXELS,):
             raise ValueError(
-                f"Expected action shape "
-                f"({self.active_voxel_count},), got {action.shape}"
+                f"Expected action shape ({MAX_VOXELS},), "
+                f"got {action.shape}"
             )
 
+        # Only active voxel slots are passed to the actuator
         actions = {
-            cube_id: float(action[index])
-            for index, cube_id in enumerate(self.active_voxel_ids)
+            cube_id: float(action[slot])
+            for cube_id, slot in zip(
+                self.active_voxel_ids,
+                self.active_voxel_slots,
+            )
         }
 
         previous_action = self.previous_actions.copy()
         previous_distance = self.previous_distance
+
+        max_applied_force = 0.0
 
         for _ in range(self.action_repeat):
             self.data.xfrc_applied[:] = 0.0
@@ -560,12 +714,23 @@ class LocomotionEnv(gym.Env):
                 actions,
             )
 
+            # Measure the actual external forces submitted to MuJoCo
+            applied_force = float(
+                np.linalg.norm(self.data.xfrc_applied[:, :3])
+            )
+
+            max_applied_force = max(
+                max_applied_force,
+                applied_force,
+            )
+
             mujoco.mj_step(
                 self.model,
                 self.data,
             )
 
         self.previous_com = self.current_com.copy()
+        # Update current centre of mass
         self.current_com = self.get_com()
 
         elapsed_time = (
@@ -579,26 +744,55 @@ class LocomotionEnv(gym.Env):
         distance = self.get_distance_to_target()
         deformations = self.get_deformations()
 
+        # Net target-directed progress since the start of the episode
+        net_progress = self.initial_distance - distance
+
+        # Award discovery only once per episode
+        discovered_now = (
+            not self.locomotion_discovered
+            and net_progress >= self.locomotion_threshold
+        )
+
+        discovery_reward = 0.0
+
+        if discovered_now:
+            self.locomotion_discovered = True
+            discovery_reward = self.discovery_bonus
+
+        padded_deformations = np.zeros(MAX_VOXELS, dtype=np.float32)
+        padded_deformations[:min(len(deformations), MAX_VOXELS)] = (
+            deformations[:MAX_VOXELS]
+        )
+        # Been needing arrays for a while, making use of config files
+        padded_activations = np.zeros(MAX_VOXELS, dtype=np.float32)
+        padded_activations[:min(len(self.previous_actions), MAX_VOXELS)] = (
+            self.previous_actions[:MAX_VOXELS]
+        )
+
         progress = previous_distance - distance
 
         # Existing PPO reward: intentionally preserved
-        progress_reward = 10.0 * progress
+        #progress_reward = 10.0 * progress
+        progress_reward = 25.0 * progress
 
-        movement_reward = 0.5 * max(progress, 0.0)
+        #movement_reward = 0.5 * max(progress, 0.0)
 
         deformation_penalty = 0.02 * np.mean(
             (deformations / self.robot.voxel_size) ** 2
         )
 
-        action_change_penalty = 0.005 * np.mean(
-            (action - previous_action) ** 2
-        )
+        #action_change_penalty = 0.005 * np.mean((
+        #    action[self.active_voxel_slots]
+        #    - previous_action[self.active_voxel_slots]
+        #    ) ** 2
+        #)
 
         reward = (
             progress_reward
-            + movement_reward
+            #+ movement_reward
             - deformation_penalty
-            - action_change_penalty
+            #- action_change_penalty
+            + discovery_reward
         )
 
         success = distance <= self.success_distance
@@ -615,16 +809,17 @@ class LocomotionEnv(gym.Env):
 
         self.previous_distance = distance
         self.previous_actions = action.copy()
+        self.previous_actions[~self.active_voxel_mask.astype(bool)] = 0.0
 
         observation = self.get_observation()
 
         info = {
-            "distance_to_target": float(distance),
+            "distance": float(distance),
             "progress": float(progress),
             "progress_reward": float(progress_reward),
-            "movement_reward": float(movement_reward),
+            #"movement_reward": float(movement_reward),
             "deformation_penalty": float(deformation_penalty),
-            "action_change_penalty": float(action_change_penalty),
+            #"action_change_penalty": float(action_change_penalty),
             "success": success,
             "cube_count": self.voxel_count,
             "active_voxel_count": self.active_voxel_count,
@@ -635,12 +830,30 @@ class LocomotionEnv(gym.Env):
             "velocity": self.last_velocity.tolist(),
             "mean_deformation": float(np.mean(deformations)),
             "max_deformation": float(np.max(deformations)),
-            "mean_activation": float(np.mean(np.abs(action))),
+            #"mean_activation": float(np.mean(np.abs(action))),
+            "mean_activation": float(np.mean(np.abs(action[self.active_voxel_slots]))),
             "actions": action.tolist(),
             "slope_enabled": self.episode_use_slope,
             "slope_angle": self.episode_slope_angle,
             "starting_yaw": self.episode_yaw,
             "target_distance": self.episode_target_distance,
+            "applied_force": max_applied_force,
+            "net_progress": float(net_progress),
+            "locomotion_discovered": self.locomotion_discovered,
+            "discovery_reward": float(discovery_reward),
+
+            "actuator_diagnostics": {
+                cube_id: {
+                    "activation": values["activation"],
+                    "pressure": values["pressure"],
+                    "volume_strain": values["volume_strain"],
+                    "target_strain": values["target_strain"],
+                    "force_magnitude": values["force_magnitude"],
+                    "inverted_tetrahedra": values["inverted_tetrahedra"],
+                }
+
+                for cube_id, values in self.actuator.diagnostics.items()
+            },
         }
 
         self.last_metrics = info
