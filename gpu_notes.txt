@@ -1,0 +1,23 @@
+sudo pacman -S rocminfo rocm-hip-runtime
+
+python -m venv .venv-rocm
+source .venv-rocm/bin/activate
+
+python -m pip install --upgrade pip
+
+python -m pip install \
+    --index-url https://stable.repo.amd.com/rocm/whl-next/ \
+    "torch[device-gfx1030]==2.15.0+rocm10.2.0"
+
+    ^ that is specific to my AMD 6400 graphics card
+
+python -m pip install numpy
+
+python -m pip install stable-baselines3 gymnasium mujoco numpy
+
+    ^ or if you want the original version python -m pip install "mujoco==4.0.1"
+
+chmod +x train_gpu_locomotion.sh
+./train_gpu_locomotion.sh
+
+pip install stable-baselines3[extra] tqdm rich
