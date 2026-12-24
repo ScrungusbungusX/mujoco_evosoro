@@ -4,7 +4,8 @@ from dataclasses import dataclass
 class SimulationConfig:
     # Default MuJoCo simulation and environment settings
 
-    timestep: float = 0.001
+    timestep: float = 0.01
+    #timestep: float = 0.001
     integrator: str = "discrete"
 
     # Environment geometry
