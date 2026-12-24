@@ -1,6 +1,7 @@
 import argparse
 import csv
 import time
+import torch
 from pathlib import Path
 import mujoco
 import mujoco.viewer
@@ -281,16 +282,16 @@ def evaluate(
 
                 action = np.asarray(action).flatten()
 
-                print("\nPPO ACTIONS")
+                #print("\nPPO ACTIONS")
 
                 for cube_id, slot in zip(
                     env.active_voxel_ids,
                     env.active_voxel_slots,
                 ):
-                    print(
-                        f"Voxel {cube_id}: "
-                        f"action={action[slot]:+.4f}"
-                    )
+                    #print(
+                    #    f"Voxel {cube_id}: "
+                    #    f"action={action[slot]:+.4f}"
+                    #)
 
                 obs, reward, terminated, truncated, info = env.step(
                     action
@@ -301,27 +302,27 @@ def evaluate(
                     or info.get("locomotion_discovered", False)
                 )
 
-                if steps % 5 == 0:
-                    print(
-                        f"\nStep {steps + 1:03d} | "
-                        f"Time: {env.data.time:.2f}s | "
-                        f"Distance: {info['distance']:.3f}m | "
-                        f"Progress: {info['progress']:+.4f}m | "
-                        f"Applied force: {info['applied_force']:.3f}N"
-                    )
+                #if steps % 5 == 0:
+                #    print(
+                #        f"\nStep {steps + 1:03d} | "
+                #        f"Time: {env.data.time:.2f}s | "
+                #        f"Distance: {info['distance']:.3f}m | "
+                #        f"Progress: {info['progress']:+.4f}m | "
+                #        f"Applied force: {info['applied_force']:.3f}N"
+                #    )
 
-                    for cube_id, values in info[
-                        "actuator_diagnostics"
-                    ].items():
-                        print(
-                            f"  Voxel {cube_id}: "
-                            f"activation={values['activation']:+.3f} | "
-                            f"pressure={values['pressure']:+.2f}Pa | "
-                            f"strain={values['volume_strain']:+.5f} | "
-                            f"target={values['target_strain']:+.5f} | "
-                            f"force={values['force_magnitude']:.3f}N | "
-                            f"inverted={values['inverted_tetrahedra']}"
-                        )
+                #    for cube_id, values in info[
+                #        "actuator_diagnostics"
+                #    ].items():
+                #        print(
+                #            f"  Voxel {cube_id}: "
+                #            f"activation={values['activation']:+.3f} | "
+                #            f"pressure={values['pressure']:+.2f}Pa | "
+                #            f"strain={values['volume_strain']:+.5f} | "
+                #            f"target={values['target_strain']:+.5f} | "
+                #            f"force={values['force_magnitude']:.3f}N | "
+                #            f"inverted={values['inverted_tetrahedra']}"
+                #        )
 
                 episode_reward += float(reward)
                 steps += 1
@@ -733,6 +734,62 @@ def print_summary(results):
             f"Max tilt: {mean_tilt:.1f}°"
         )
 
+def select_device(requested="auto"):
+    gpu_available = torch.cuda.is_available()
+    # If you really wanted you could create a cpu venv
+    # and a separate cuda venv then load them up manually
+    # or you could just shove this in and it's easier
+
+    if requested == "auto":
+        device = "cuda" if gpu_available else "cpu"
+    else:
+        device = requested
+
+    if device == "cuda" and not gpu_available:
+        raise RuntimeError(
+            "GPU requested, but PyTorch cannot access a CUDA/ROCm device."
+        )
+
+    print(f"\n COMPUTE DEVICE")
+    print(f"PyTorch version: {torch.__version__}")
+
+    if torch.version.hip is not None:
+        print(f"Backend: ROCm (HIP {torch.version.hip})")
+    elif torch.version.cuda is not None:
+        print(f"Backend: CUDA ({torch.version.cuda})")
+    else:
+        print("Backend: CPU build")
+
+    if device == "cuda":
+        print(f"GPU: {torch.cuda.get_device_name(0)}")
+    else:
+        print("Using CPU")
+
+    return device
+
+def load_ppo_model(model_path, device):
+    # ROCm workaround: avoid the OpenBLAS QR operation during policy construction
+    # Checkpoint weights replace initialised weights
+    is_rocm = torch.version.hip is not None
+
+    if is_rocm:
+        original_orthogonal = torch.nn.init.orthogonal_
+
+        try:
+            torch.nn.init.orthogonal_ = (
+                lambda tensor, *args, **kwargs: tensor
+            )
+
+            model = PPO.load(model_path, device=device)
+
+        finally:
+            torch.nn.init.orthogonal_ = original_orthogonal
+
+    else:
+        model = PPO.load(model_path, device=device)
+
+    return model
+
 def main():
     parser = argparse.ArgumentParser()
 
@@ -759,10 +816,21 @@ def main():
         default=MODEL_PATH,
     )
 
+    parser.add_argument(
+        "--device",
+        choices=["auto", "cpu", "cuda"],
+        default="auto",
+        help="Compute device for PPO inference (default: auto).",
+    )
+
     args = parser.parse_args()
 
-    print("Loading PPO model...")
-    model = PPO.load(args.model, device="cpu")
+    device = select_device(args.device)
+
+    print("\nLoading PPO model...")
+    model = load_ppo_model(args.model, device)
+
+    print("PPO model loaded successfully.")
 
     print("Creating morphology sampler...")
     sampler = MorphologySampler(seed=10_000)
