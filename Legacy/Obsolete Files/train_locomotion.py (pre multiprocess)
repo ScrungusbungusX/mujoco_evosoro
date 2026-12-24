@@ -1,0 +1,80 @@
+from pathlib import Path
+from stable_baselines3 import PPO
+from stable_baselines3.common.env_checker import check_env
+from stable_baselines3.common.callbacks import CheckpointCallback
+from environment.locomotion_env import LocomotionEnv
+from environment.morphology_sampler import MorphologySampler
+from config.actuation_config import DEFAULT_ACTUATION
+
+SEED = 42
+TOTAL_TIMESTEPS = 30_000
+
+MODEL_PATH = Path("results/ppo/models/ppo_variable_morphology")
+CHECKPOINT_PATH = Path("results/ppo/checkpoints/variable_morphology")
+TENSORBOARD_PATH = "results/ppo/tensorboard"
+
+sampler = MorphologySampler(seed=SEED)
+
+env = LocomotionEnv(
+    morphology_sampler=sampler,
+
+    force_strength=DEFAULT_ACTUATION.force_strength,
+
+    use_slope=False,
+
+    randomize_slope=False,
+    randomize_start=False,
+    randomize_target=True,
+
+    start_position_range=0.0,
+    yaw_range=(0.0, 0.0),
+    target_distance_range=(2.0, 2.0),
+)
+
+print("Checking PPO environment...")
+check_env(env, warn=True)
+
+print("Observation space:", env.observation_space)
+print("Action space:", env.action_space)
+
+CHECKPOINT_PATH.mkdir(parents=True, exist_ok=True)
+MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+checkpoint_callback = CheckpointCallback(
+    save_freq=2500,
+    save_path=str(CHECKPOINT_PATH),
+    name_prefix="variable_morphology",
+)
+
+model = PPO(
+    policy="MlpPolicy",
+    env=env,
+    learning_rate=3e-4,
+    n_steps=512,
+    batch_size=64,
+    n_epochs=10,
+    gamma=0.99,
+    gae_lambda=0.95,
+    clip_range=0.2,
+    ent_coef=0.0,
+    vf_coef=0.5,
+    verbose=1,
+    device="cpu",
+    tensorboard_log=TENSORBOARD_PATH,
+    seed=SEED,
+)
+
+print("\nStarting variable-morphology PPO training.")
+
+model.learn(
+    total_timesteps=TOTAL_TIMESTEPS,
+    progress_bar=True,
+    callback=checkpoint_callback,
+    tb_log_name="PPO_variable_morphology",
+)
+
+model.save(str(MODEL_PATH))
+
+print(f"\nSaved PPO model: {MODEL_PATH}")
+
+env.close()
