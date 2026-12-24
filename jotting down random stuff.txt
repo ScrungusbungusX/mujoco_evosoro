@@ -41,6 +41,9 @@ python evaluate_locomotion.py
 python evaluate_locomotion.py --no-viewer
 python evaluate_locomotion.py --episodes 20
 python evaluate_locomotion.py --no-viewer --fast
+python evaluate_locomotion.py --device cuda
+python evaluate_locomotion.py --device cpu
+python evaluate_locomotion.py --episodes 20 --device auto --fast
 
 
 
@@ -59,7 +62,9 @@ python test_material_stiffness.py \
 
 python test_cpg_locomotion.py --viewer
 
-
+python train_evolution.py
+python train_evolution.py --generations 50
+python train_evolution.py --workers 6 --generations 30
 python train_evolution.py
     ^ run that first before visualise down below
 
